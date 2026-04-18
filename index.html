@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>L'art comme miroir des luttes humaines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ══ SPLASH ══ -->
+  <div id="splash">
+
+    <!-- Fond : mosaïque des 4 ODD en arrière-plan flou -->
+    <div id="splash-bg">
+      <div class="bg-tile" style="background:#c0202a"></div>
+      <div class="bg-tile" style="background:#ef402b"></div>
+      <div class="bg-tile" style="background:#dd1367"></div>
+      <div class="bg-tile" style="background:#02558b"></div>
+    </div>
+
+    <!-- Overlay blanc semi-transparent -->
+    <div id="splash-overlay"></div>
+
+    <!-- Contenu centré -->
+    <div id="splash-inner">
+
+      <!-- Icônes ODD en haut -->
+      <div id="splash-odds">
+        <div class="odd-chip" style="--c:#c0202a">
+          <img src="ODD 4.png" alt="ODD 4"/>
+          <span>Éducation</span>
+        </div>
+        <div class="odd-chip" style="--c:#ef402b">
+          <img src="ODD 5.png" alt="ODD 5"/>
+          <span>Égalité</span>
+        </div>
+        <div class="odd-chip" style="--c:#dd1367">
+          <img src="ODD 10.jpg" alt="ODD 10"/>
+          <span>Inégalités</span>
+        </div>
+        <div class="odd-chip" style="--c:#02558b">
+          <img src="ODD 16.png" alt="ODD 16"/>
+          <span>Justice</span>
+        </div>
+      </div>
+
+      <!-- Titre -->
+      <div id="splash-title-wrap">
+        <p class="splash-eyebrow">Musée Virtuel Interactif</p>
+        <h1 id="splash-title">L'art comme miroir<br><em>des luttes humaines</em></h1>
+        <div class="splash-divider"><span></span><span class="dot">✦</span><span></span></div>
+        <p class="splash-sub">Liberté &nbsp;·&nbsp; Éducation &nbsp;·&nbsp; Justice &nbsp;·&nbsp; Résistance</p>
+      </div>
+
+      <!-- Bouton -->
+      <button id="enter-btn">
+        <span class="btn-icon">▶</span>
+        Entrer dans le musée
+      </button>
+
+      <p class="splash-hint">
+        🖱 Clic pour regarder &nbsp;·&nbsp; ZQSD / WASD pour marcher &nbsp;·&nbsp; Clic sur une œuvre pour l'explorer
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ HUD ══ -->
+  <div id="hud-top">
+    <div id="hud-logo">🎨 <em>L'art comme miroir des luttes humaines</em></div>
+    <div id="hud-room"></div>
+  </div>
+
+  <!-- Crosshair -->
+  <div id="crosshair"></div>
+
+  <!-- ══ PANNEAU ŒUVRE ══ -->
+  <div id="artwork-panel">
+    <button id="panel-close" aria-label="Fermer">✕</button>
+    <div id="panel-img-wrap"><img id="panel-img" src="" alt=""/></div>
+    <div id="panel-body">
+      <span id="panel-badge"></span>
+      <h2 id="panel-title"></h2>
+      <p id="panel-artist"></p>
+      <p id="panel-desc"></p>
+      <div id="panel-message"></div>
+      <div id="panel-question"></div>
+    </div>
+  </div>
+
+  <!-- ══ MINIMAP ══ -->
+  <div id="minimap">
+    <div class="mm-label">Plan</div>
+    <div class="mm-room" style="top:2px;left:2px;background:#c0202a"></div>
+    <div class="mm-room" style="top:2px;right:2px;background:#ef402b"></div>
+    <div class="mm-room" style="bottom:2px;left:2px;background:#dd1367"></div>
+    <div class="mm-room" style="bottom:2px;right:2px;background:#02558b"></div>
+    <div id="mm-dot"></div>
+  </div>
+
+  <div id="hint">ZQSD · WASD · Souris · Clic sur une œuvre</div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
