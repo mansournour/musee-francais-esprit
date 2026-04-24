@@ -3,20 +3,20 @@
 // ═══════════════════════════════════════════════════════════
 
 // ── Renderer ────────────────────────────────────────────────
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.6;
+renderer.toneMappingExposure = 1.4;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 // ── Scène ────────────────────────────────────────────────────
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf5f0e8);
-scene.fog = new THREE.Fog(0xf5f0e8, 40, 100);
+scene.background = new THREE.Color(0xf7f5f0);
+scene.fog = new THREE.Fog(0xf7f5f0, 45, 110);
 
 // ── Caméra ───────────────────────────────────────────────────
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 150);
@@ -25,17 +25,17 @@ camera.position.set(0, 1.72, 0);
 const loader = new THREE.TextureLoader();
 
 // ═══════════════════════════════════════════════════════════
-//  MATÉRIAUX
+//  MATÉRIAUX PREMIUM
 // ═══════════════════════════════════════════════════════════
 
-// Marbre blanc (murs)
-function marbleMat(color = 0xf2ede4) {
+// Marbre blanc (murs) - finition galerie
+function marbleMat(color = 0xf3ede6) {
   return new THREE.MeshStandardMaterial({
-    color, roughness: 0.35, metalness: 0.05
+    color, roughness: 0.32, metalness: 0.02
   });
 }
 
-// Marbre sol (damier coloré)
+// Marbre sol (damier coloré) - finition raffinée
 function makeFloorTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 512;
@@ -43,7 +43,7 @@ function makeFloorTexture() {
   const size = 64;
   for (let y = 0; y < 8; y++) {
     for (let x = 0; x < 8; x++) {
-      ctx.fillStyle = (x + y) % 2 === 0 ? "#8B4513" : "#A0522D";
+      ctx.fillStyle = (x + y) % 2 === 0 ? "#9a7054" : "#b0895f";
       ctx.fillRect(x * size, y * size, size, size);
     }
   }
@@ -54,11 +54,13 @@ function makeFloorTexture() {
 }
 
 const floorMat = new THREE.MeshStandardMaterial({
-  map: makeFloorTexture(), roughness: 0.2, metalness: 0.1
+  map: makeFloorTexture(), roughness: 0.18, metalness: 0.05
 });
 
-// Or (cadres, moulures)
-const goldMat = new THREE.MeshStandardMaterial({ color: 0xc8a84b, roughness: 0.3, metalness: 0.8 });
+// Or (cadres, moulures) - finition premium
+const goldMat = new THREE.MeshStandardMaterial({ 
+  color: 0xd4af37, roughness: 0.25, metalness: 0.85 
+});
 
 // ═══════════════════════════════════════════════════════════
 //  ARCHITECTURE
@@ -472,15 +474,17 @@ roomLight(-18,  18, 0xdd1367); // magenta ODD 10
 roomLight( 18,  18, 0x02558b); // bleu ODD 16
 
 // ═══════════════════════════════════════════════════════════
-//  LUMIÈRES PROFESSIONNELLES
+//  LUMIÈRES PROFESSIONNELLES ET ARTISTIQUES
 // ═══════════════════════════════════════════════════════════
 
-// Lumière ambiante forte (musée lumineux)
-scene.add(new THREE.AmbientLight(0xffffff, 2.5));
+// Lumière ambiante premium (rendu galerie d'art)
+scene.add(new THREE.AmbientLight(0xffffff, 2.8));
 
-// Lumière directionnelle principale (verrière)
-const skyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-skyLight.position.set(0, 10, 0);
+// Lumière directionnelle principale avec meilleure qualité
+const skyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+skyLight.position.set(8, 12, 6);
+skyLight.shadow.mapSize.set(2048, 2048);
+skyLight.shadow.camera.far = 100;
 scene.add(skyLight);
 
 // Spots de plafond (lustres)
@@ -549,7 +553,7 @@ const artworks = [
     descShort:"Œuvre 1 — Gentileschi (1612)\nFemme puissante qui se défend → lutte contre l'oppression.",
     message:"L'art peut être un acte de résistance contre l'oppression.",
     question:"Comment les femmes artistes ont-elles utilisé l'art pour s'exprimer et résister ?",
-    pos:[11, 3.2, -ROOM+0.3], rot:[0, 0, 0], size:[4.0, 3.0]
+    pos:[14, 3.2, -ROOM+0.3], rot:[0, 0, 0], size:[4.0, 3.0]
   },
   // Œuvre 2 : Portrait de Michelle Obama — Amy Sherald
   {
@@ -569,15 +573,15 @@ const artworks = [
   // Œuvre 1 : Banksy — Girl with Balloon
   {
     id:"banksy",
-    title:"Girl with Balloon",
+    title:"Sweep It Under The Carpet",
     artist:"Banksy, années 2000–2020",
     odd:10, oddLabel:"ODD 10 – Inégalités réduites", oddColor:"#dd1367",
-    image:"odd10.jpg",
+    image:"odd10a.jpg",
     desc:"Banksy critique les inégalités sociales à travers ses graffitis engagés. Son œuvre parle de pauvreté, d'injustice et dénonce une société moderne encore profondément inégale.",
     descShort:"Œuvre 1 — Banksy (XXIe s.)\nCritique des inégalités sociales, pauvreté et injustice.",
     message:"La société moderne est encore marquée par les inégalités.",
     question:"Comment l'art de rue peut-il dénoncer les injustices sociales ?",
-    pos:[-ROOM+0.3, 3.2, 13], rot:[0, Math.PI/2, 0], size:[4.0, 3.0]
+    pos:[-ROOM+0.3, 3.2, 15], rot:[0, Math.PI/2, 0], size:[4.0, 3.0]
   },
   // Œuvre 2 : Jean-François Millet — The Gleaners
   {
@@ -600,12 +604,13 @@ const artworks = [
     title:"Guernica",
     artist:"Pablo Picasso, 1937",
     odd:16, oddLabel:"ODD 16 – Paix, justice et institutions", oddColor:"#02558b",
-    image:"ODD16.jpg",
+    image:"guernica.jpg",
+    videoLink: "guernica.mp4",
     desc:"Guernica dénonce le bombardement de la ville basque de Guernica en 1937. Picasso représente la souffrance des civils, la brutalité de la guerre et l'urgence de la paix. Une œuvre universelle contre toute forme de violence.",
     descShort:"Œuvre 1 — Picasso (1937)\nLa guerre détruit les vies et doit être évitée.",
     message:"La guerre détruit les vies et doit être évitée.",
     question:"Comment l'art peut-il contribuer à la paix dans le monde ?",
-    pos:[13, 3.2, ROOM-0.3], rot:[0, Math.PI, 0], size:[4.5, 3.0]
+    pos:[25.5, 3.2, ROOM-7], rot:[0, 4.7, 0], size:[7.5, 3.0]
   },
   // Œuvre 2 : The Third of May 1808 — Francisco Goya
   {
@@ -836,7 +841,7 @@ artworks.forEach(art => {
 
   // Description courte (word-wrap, 2 lignes max)
   const shortDesc = art.descShort || art.desc;
-  lctx.fillStyle = "#555";
+lctx.fillStyle = "#111";
   lctx.font = "19px Inter, sans-serif";
   // Handle \n in descShort
   const descLines = shortDesc.split("\n");
@@ -1085,7 +1090,7 @@ function drawStatCard(ctx, number, text, source, y, color) {
   const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) });
 
   // Essayer de charger le vrai fichier par-dessus
-  loader.load("ODD 4.png", (t) => {
+  loader.load("ODD4.png", (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     mat.map = t;
     mat.needsUpdate = true;
@@ -1194,7 +1199,7 @@ function drawStatCard(ctx, number, text, source, y, color) {
   paintingMeshes.push({ mesh: screen, data: {
     title, artist: "UNESCO / ODD 4",
     oddLabel: "ODD 4 – Éducation de qualité", oddColor: "#c0202a",
-    image: "ODD 4.png",
+    image: "ODD4.png",
     desc,
     message: "L'éducation de qualité est un droit fondamental pour tous.",
     question: "Comment garantir l'accès à l'éducation pour chaque enfant dans le monde ?",
@@ -1244,7 +1249,9 @@ document.head.appendChild(voStyle);
 document.getElementById("video-close").addEventListener("click", () => {
   const vp = document.getElementById("video-player");
   vp.pause();
-  vp.src = "";
+  vp.removeAttribute("src");
+  document.getElementById("video-src").removeAttribute("src");
+  vp.load();
   videoOverlay.classList.remove("open");
   renderer.domElement.requestPointerLock();
 });
@@ -1269,7 +1276,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   ctx.fillText("LES SEXES", 40, 375);
 
   const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) });
-  loader.load("ODD 5.png", (t) => {
+  loader.load("ODD5.png", (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     mat.map = t; mat.needsUpdate = true;
   });
@@ -1372,7 +1379,7 @@ document.getElementById("video-close").addEventListener("click", () => {
     new THREE.MeshBasicMaterial({ map: tex })
   );
   // Mur orange droit (x = ROOM), face à l'intérieur de la salle
-  panel.position.set(ROOM - 0.3, 3.5, -18);
+  panel.position.set(ROOM - 0.35, 3.5, -18);
   panel.rotation.y = -Math.PI / 2;
   scene.add(panel);
 
@@ -1381,7 +1388,7 @@ document.getElementById("video-close").addEventListener("click", () => {
     new THREE.BoxGeometry(6.2, 5.6, 0.03),
     new THREE.MeshStandardMaterial({ color: 0xef402b, roughness: 0.8 })
   );
-  border.position.set(ROOM - 0.22, 3.5, -18);
+  border.position.set(ROOM - 0.27, 3.5, -18);
   border.rotation.y = -Math.PI / 2;
   scene.add(border);
 
@@ -1401,7 +1408,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   // Boîtier TV
   const tvBody = new THREE.Mesh(
     new THREE.BoxGeometry(sw + 0.5, sh + 0.4, 0.18),
-    new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4, metalness: 0.6 })
+    new THREE.MeshStandardMaterial({ color: 0x9C872C, roughness: 0.4, metalness: 0.6 })
   );
   tvBody.position.set(px, py, pz);
   tvBody.rotation.y = -Math.PI / 2;
@@ -1410,7 +1417,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   const tvFrame = new THREE.Mesh(
     new THREE.BoxGeometry(sw + 0.7, sh + 0.6, 0.12), goldMat
   );
-  tvFrame.position.set(px - 0.04, py, pz);
+  tvFrame.position.set(px - 0.02, py, pz);
   tvFrame.rotation.y = -Math.PI / 2;
   scene.add(tvFrame);
 
@@ -1470,7 +1477,7 @@ document.getElementById("video-close").addEventListener("click", () => {
     title: "ODD 5 — Égalité entre les sexes",
     artist: "Nations Unies",
     oddLabel: "ODD 5 – Égalité entre les sexes", oddColor: "#ef402b",
-    image: "ODD 5.png",
+    image: "ODD5.png",
     desc: "Vidéo des Nations Unies sur l'égalité femmes-hommes et l'autonomisation des femmes.",
     message: "L'égalité entre les sexes est un droit fondamental et une condition pour un monde juste.",
     question: "Quels obstacles les femmes rencontrent-elles encore aujourd'hui pour accéder à l'égalité ?",
@@ -1498,7 +1505,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   ctx.fillText("RÉDUITES", 40, 360);
 
   const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) });
-  loader.load("ODD 10.jpg", (t) => {
+  loader.load("ODD10.jpg", (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     mat.map = t; mat.needsUpdate = true;
   });
@@ -1526,7 +1533,7 @@ document.getElementById("video-close").addEventListener("click", () => {
 
   const tvBody = new THREE.Mesh(
     new THREE.BoxGeometry(sw + 0.5, sh + 0.4, 0.18),
-    new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4, metalness: 0.6 })
+    new THREE.MeshStandardMaterial({ color: 0x9C872C , roughness: 0.4, metalness: 0.6 })
   );
   tvBody.position.set(px, py, pz);
   tvBody.rotation.y = Math.PI / 2;
@@ -1535,7 +1542,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   const tvFrame = new THREE.Mesh(
     new THREE.BoxGeometry(sw + 0.7, sh + 0.6, 0.12), goldMat
   );
-  tvFrame.position.set(px + 0.04, py, pz);
+  tvFrame.position.set(px + 0.02, py, pz);
   tvFrame.rotation.y = Math.PI / 2;
   scene.add(tvFrame);
 
@@ -1597,7 +1604,7 @@ document.getElementById("video-close").addEventListener("click", () => {
     title: "Les Misérables — Victor Hugo",
     artist: "Résumé vidéo",
     oddLabel: "ODD 10 – Inégalités réduites", oddColor: "#dd1367",
-    image: "ODD 10.jpg",
+    image: "ODD10.jpg",
     desc: "Résumé des Misérables de Victor Hugo et analyse des inégalités sociales.",
     message: "Les inégalités sociales détruisent des vies — Jean Valjean, Fantine, Cosette en sont les témoins.",
     question: "Qu'est-ce qui a changé depuis Victor Hugo ? Les inégalités ont-elles vraiment diminué ?",
@@ -1692,7 +1699,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   ctx.fillText("EFFICACES", 30, 401);
 
   const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) });
-  loader.load("ODD 16.png", (t) => {
+  loader.load("ODD16.png", (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     mat.map = t; mat.needsUpdate = true;
   });
@@ -1721,7 +1728,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   // Cadre TV vide — prêt pour une vidéo future
   const tvBody = new THREE.Mesh(
     new THREE.BoxGeometry(sw + 0.5, sh + 0.4, 0.18),
-    new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4, metalness: 0.6 })
+    new THREE.MeshStandardMaterial({ color: 0x9C872C, roughness: 0.4, metalness: 0.6 })
   );
   tvBody.position.set(px, py, pz);
   tvBody.rotation.y = -Math.PI / 2;
@@ -1730,7 +1737,7 @@ document.getElementById("video-close").addEventListener("click", () => {
   const tvFrame = new THREE.Mesh(
     new THREE.BoxGeometry(sw + 0.7, sh + 0.6, 0.12), goldMat
   );
-  tvFrame.position.set(px - 0.04, py, pz);
+  tvFrame.position.set(px - 0.02, py, pz);
   tvFrame.rotation.y = -Math.PI / 2;
   scene.add(tvFrame);
 
@@ -1786,7 +1793,7 @@ document.getElementById("video-close").addEventListener("click", () => {
     title: "Quiz — ODD 16",
     artist: "Quiz interactif",
     oddLabel: "ODD 16 – Paix, justice et institutions", oddColor: "#02558b",
-    image: "ODD 16.png",
+    image: "ODD16.png",
     desc: "Testez vos connaissances sur la paix, la justice et les institutions à travers ce quiz vidéo.",
     message: "La paix et la justice sont des piliers fondamentaux d'une société équitable.",
     question: "Quelles institutions garantissent la paix et la justice dans votre pays ?",
@@ -1917,7 +1924,7 @@ function movePlayer() {
   camera.position.y = 1.72;
 
   // Sync personnage
-  player.position.set(camera.position.x, 0, camera.position.z + 1.4);
+  player.position.set(camera.position.x, -2, camera.position.z);
   player.rotation.y = Math.atan2(dir.x, dir.z) + Math.PI;
 
   // Animation marche
@@ -1963,9 +1970,40 @@ function showPanel(art) {
   if (art.isVideo) {
     document.exitPointerLock();
     const vp = document.getElementById("video-player");
-    document.getElementById("video-src").src = art.videoFile;
+    const videoSrc = document.getElementById("video-src");
+    
+    // Arrêter la vidéo précédente
+    vp.pause();
+    
+    // Définir la source et charger
+    videoSrc.src = art.videoFile;
     vp.load();
-    vp.play();
+    
+    // Attendre que les métadonnées soient chargées avant de jouer
+    vp.onloadedmetadata = function() {
+      vp.play().catch(err => {
+        console.warn("Impossible de jouer la vidéo (navigateur peut bloquer l'autoplay):", err);
+      });
+    };
+    
+    // Fallback: essayer de jouer après 500ms si loadedmetadata n'est pas déclenché
+    const playTimeout = setTimeout(() => {
+      vp.play().catch(err => {
+        console.warn("Fallback play failed:", err);
+      });
+    }, 500);
+    
+    // Effacer le timeout si loadedmetadata est déclenché
+    vp.onloadedmetadata = (function(original) {
+      return function() {
+        clearTimeout(playTimeout);
+        if (original) original();
+        vp.play().catch(err => {
+          console.warn("Impossible de jouer la vidéo:", err);
+        });
+      };
+    })(vp.onloadedmetadata);
+    
     document.getElementById("video-caption").textContent = art.desc;
     videoOverlay.classList.add("open");
     return;
@@ -1979,6 +2017,34 @@ function showPanel(art) {
   document.getElementById("panel-desc").textContent = art.desc;
   document.getElementById("panel-message").innerHTML = `💡 ${art.message}`;
   document.getElementById("panel-question").innerHTML = `❓ ${art.question}`;
+
+  const oldBtn = document.getElementById("panel-video-btn");
+  if (oldBtn) oldBtn.remove();
+
+  // Add video button if this artwork has a linked video
+  if (art.videoLink) {
+    const btn = document.createElement("button");
+    btn.id = "panel-video-btn";
+    btn.textContent = "🎬 Regarder la vidéo — Guernica";
+    btn.style.cssText = `
+      display:block; margin-top:16px; width:100%;
+      background:#02558b; color:#fff; border:none;
+      padding:10px 18px; border-radius:6px;
+      font-size:0.92rem; font-weight:600;
+      cursor:pointer; text-align:left;
+    `;
+    btn.addEventListener("click", () => {
+    panel.classList.remove("open");
+    const vp = document.getElementById("video-player");
+    vp.pause();
+    document.getElementById("video-src").src = art.videoLink;
+    vp.load();
+    vp.addEventListener("canplay", () => vp.play().catch(() => {}), { once: true });
+    document.getElementById("video-caption").textContent = art.desc;
+    videoOverlay.classList.add("open");
+  });
+    document.getElementById("panel-body").appendChild(btn);
+  }
   panel.classList.add("open");
 }
 
